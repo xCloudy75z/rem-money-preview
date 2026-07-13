@@ -3,132 +3,430 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Rem Money — category → transactions (mockup)</title>
+<title>Rem Money - category transactions (real render)</title>
 <style>
-  :root{
-    --bg:#eef0f4; --surface:#fff; --surface-2:#f5f7fa; --surface-3:#eef1f5; --text:#111827;
-    --muted:#6b7280; --border:#e5e7eb; --accent:#3b82f6; --green:#2ecc71; --red:#e74c3c;
-    --scrim:rgba(15,23,42,0.45);
+:root {
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+  --green: #2ecc71;
+  --amber: #f5a623;
+  --red: #e74c3c;
+  --container: 440px;
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.08);
+  --shadow-2: 0 6px 24px rgba(0,0,0,0.18);
+  --red-soft: rgba(231,76,60,0.14);
+  --green-soft: rgba(46,204,113,0.10);
+}
+html[data-theme="dark"] {
+  --bg: #1a1d23; --surface: #262b33; --surface-2: #323843; --surface-3: #3c4250;
+  --text: #f1f3f7; --muted: #a3acbb; --border: #3f4654;
+  --accent: #5ab19a; --accent-soft: rgba(90,177,154,0.16); --accent-text: #ffffff;
+  --hero-glow: rgba(90,177,154,0.10);
+  --scrim: rgba(0,0,0,0.55);
+  --input-bg: #2d333d;
+}
+html[data-theme="light"] {
+  --bg: #eef0f4; --surface: #ffffff; --surface-2: #f5f7fa; --surface-3: #eef1f5;
+  --text: #111827; --muted: #6b7280; --border: #e5e7eb;
+  --accent: #3b82f6; --accent-soft: rgba(59,130,246,0.12); --accent-text: #ffffff;
+  --hero-glow: rgba(59,130,246,0.08);
+  --scrim: rgba(15,23,42,0.45);
+  --input-bg: #ffffff;
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg); color: var(--text); min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  text-align: start;
+}
+#app { max-width: var(--container); margin-inline: auto; min-height: 100vh; position: relative; }
+button { font: inherit; cursor: pointer; }
+input { font: inherit; }
+*:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ============ APP SHELL ============ */
+.app-header { padding: calc(16px + env(safe-area-inset-top)) 18px 8px; display: flex; align-items: center; justify-content: space-between; }
+.app-title { font-size: 15px; font-weight: 600; }
+.app-title small { font-weight: 400; color: var(--muted); margin-inline-start: 6px; }
+.icon-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); color: var(--text); display: inline-flex; align-items: center; justify-content: center; font-size: 16px; }
+.app-body { padding: 8px 18px 110px; }
+
+/* ============ HERO ============ */
+.hero { text-align: center; padding: 28px 12px 22px; margin-block: 4px 12px; background: radial-gradient(ellipse at center top, var(--hero-glow), transparent 70%); border-radius: var(--radius); }
+.hero-label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.hero-amount { font-size: 60px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+.hero-amount .currency { font-size: 22px; font-weight: 500; color: var(--muted); margin-inline-end: 4px; vertical-align: 4px; }
+.hero-amount.over { color: var(--red); }
+@keyframes hero-pulse { 0%{transform:scale(1)} 30%{transform:scale(1.04)} 100%{transform:scale(1)} }
+.hero-amount.pulse { animation: hero-pulse 0.35s ease-out; }
+.hero-sub { color: var(--muted); font-size: 14px; margin-top: 10px; }
+.cycle-strip { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); padding: 14px 16px; margin-bottom: 6px; }
+.cycle-strip-row { display: flex; justify-content: space-between; align-items: baseline; }
+.cycle-strip-lbl { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cycle-strip-val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+.cycle-strip-val.left { color: var(--green); }
+.cycle-strip-val.over { color: var(--red); }
+.cycle-strip-bar { height: 6px; border-radius: 3px; background: var(--surface-2); margin-top: 10px; overflow: hidden; }
+.cycle-strip-bar > div { height: 100%; background: var(--accent); transition: width 0.3s ease; }
+.cycle-strip-bar > div.over { background: var(--red); }
+.cycle-strip-sub { color: var(--muted); font-size: 12px; margin-top: 6px; display: flex; justify-content: space-between; }
+.chip-row { display: flex; gap: 6px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text); font-size: 12px; border: 1px solid var(--border); }
+.chip.good { background: rgba(46,204,113,0.14); color: var(--green); border-color: transparent; }
+.chip.warn { background: rgba(245,166,35,0.15); color: var(--amber); border-color: transparent; }
+.chip.bad { background: rgba(231,76,60,0.18); color: var(--red); border-color: transparent; }
+
+/* ============ HISTORY / TXN LIST ============ */
+.section-h { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 18px 4px 8px; display: flex; justify-content: space-between; align-items: baseline; }
+.section-h .right { font-size: 12px; color: var(--muted); text-transform: none; letter-spacing: 0; }
+.txn-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+/* Long lists (Credit page) sit in a ~4-row box that scrolls inside itself
+   instead of stretching the page. 222px = 4 rows (50px pitch: 44px row + 6px
+   gap) + a half-row peek of the 5th to signal "more"; short lists (≤4 rows)
+   fall under the max and show no scrollbar. */
+.txn-list.txn-scroll { max-height: 222px; overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; }
+.txn { display: grid; grid-template-columns: 36px 1fr auto 18px; gap: 10px; align-items: center; padding: 11px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; min-height: 44px; }
+.txn:hover { background: var(--surface-2); }
+.txn .cat-dot { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; }
+.txn .main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.txn .top-line { font-size: 14px; font-weight: 600; }
+.txn .bot-line { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.txn .amount { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 15px; }
+.txn .amount.refund { color: var(--green); }
+.txn .chev { color: var(--muted); font-size: 16px; }
+
+/* ============ EMPTY STATE ============ */
+.empty-state { text-align: center; padding: 28px 18px; color: var(--muted); background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius-sm); }
+.empty-state .e-emoji { font-size: 28px; margin-bottom: 8px; }
+.empty-state .e-title { color: var(--text); font-weight: 600; margin-bottom: 4px; }
+
+/* ============ FAB + TABBAR ============ */
+.fab { position: fixed; bottom: calc(80px + env(safe-area-inset-bottom)); right: max(16px, calc(50vw - var(--container)/2 + 16px)); width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: var(--accent-text); border: none; padding: 0; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,0.3); z-index: 20; }
+.fab svg { display: block; }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; max-width: var(--container); margin-inline: auto; height: calc(64px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-around; z-index: 10; }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1; padding: 8px 0; color: var(--muted); background: none; border: none; font-size: 11px; min-height: 48px; }
+.tab.active { color: var(--accent); }
+.tab .icon { font-size: 20px; line-height: 1; }
+
+/* ============ SHEET / DIALOG ============ */
+.sheet-wrap { position: fixed; inset: 0; z-index: 100; }
+.scrim { position: absolute; inset: 0; background: var(--scrim); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 0 18px 22px; max-height: calc(100vh - env(safe-area-inset-top) - 24px); overflow-y: auto; box-shadow: 0 -8px 30px rgba(0,0,0,0.35); max-width: var(--container); margin-inline: auto; overscroll-behavior: contain; padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+.sheet-chrome { position: sticky; top: 0; padding: 8px 0 6px; background: var(--surface); z-index: 5; margin-inline: -18px; padding-inline: 14px; }
+.sheet-handle { width: 36px; height: 4px; background: var(--surface-3); border-radius: 2px; margin: 0 auto 6px; }
+.sheet-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
+.sheet-title { font-size: 17px; font-weight: 600; margin: 0; line-height: 1.2; flex: 1; min-width: 0; }
+.sheet-close { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; border: none; background: var(--surface-3); color: var(--text); display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+.sheet-close:hover { background: var(--border); }
+.sheet-close svg { display: block; }
+.sheet-body { padding-top: 6px; }
+.sheet h2 { font-size: 17px; margin: 0 0 14px; }
+/* Hide any leftover h2 at the very top of body since title is now in chrome */
+.sheet-body > h2:first-child { display: none; }
+.sheet p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+@keyframes sheet-slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.sheet { animation: sheet-slide-up 0.22s ease-out; }
+.dialog-wrap { position: fixed; inset: 0; z-index: 150; }
+.dialog { position: absolute; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 20px; box-shadow: var(--shadow-2); max-width: var(--container); margin-inline: auto; }
+.dialog h3 { font-size: 17px; margin: 0 0 6px; }
+.dialog p { font-size: 14px; color: var(--muted); margin: 0 0 16px; line-height: 1.5; }
+.dialog .actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+/* ============ FORM CONTROLS ============ */
+.sheet-section { margin-bottom: 16px; }
+.sheet-section label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+.input { width: 100%; background: var(--input-bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font: inherit; font-size: 15px; min-height: 48px; }
+.input.error { border-color: var(--red); }
+.input-lg { font-size: 32px; font-weight: 700; text-align: center; letter-spacing: -0.01em; padding: 14px; }
+.input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.qa-row { display: flex; gap: 8px; margin-top: 10px; }
+.qa { flex: 1; padding: 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-weight: 600; font-size: 14px; min-height: 44px; }
+.cat-chip-row { display: flex; gap: 6px; overflow-x: auto; padding-block: 4px; -webkit-overflow-scrolling: touch; }
+.cat-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--radius-pill); background: var(--surface-2); border: 1px solid var(--border); font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--text); min-height: 40px; }
+.cat-chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+.cat-chip.selected { background: var(--accent-soft); border-color: var(--accent); }
+.date-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.date-chip { padding: 8px 14px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 13px; font-weight: 500; color: var(--text); min-height: 40px; }
+.date-chip.selected { background: var(--accent-soft); border-color: var(--accent); }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; font-size: 14px; gap: 12px; }
+.switch { width: 40px; height: 22px; background: var(--surface-3); border-radius: 12px; position: relative; border: none; padding: 0; flex-shrink: 0; }
+.switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; background: #fff; border-radius: 50%; transition: left 0.15s; }
+.switch.on { background: var(--accent); }
+.switch.on::after { left: 20px; }
+.switch.disabled { opacity: 0.55; pointer-events: none; }
+.sheet-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border); margin-top: 12px; position: sticky; bottom: 0; background: var(--surface); padding-bottom: 4px; }
+.full-row { grid-column: 1 / -1; }
+
+/* ============ BUTTONS ============ */
+.btn { padding: 13px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-weight: 600; font-size: 14px; min-height: 48px; }
+.btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.btn-ghost { background: transparent; }
+.btn-danger { background: rgba(231,76,60,0.18); color: var(--red); border-color: transparent; }
+.btn-danger-solid { background: var(--red); color: #fff; border-color: var(--red); }
+.btn-block { width: 100%; }
+.btn-sm { min-height: 36px; padding: 7px 14px; font-size: 13px; border-radius: 9px; flex: 0 0 auto; }
+
+/* ============ CREDIT / LIABILITY ============ */
+.tab .icon { position: relative; display: inline-block; }
+.tab-badge { position: absolute; top: -6px; inset-inline-start: 100%; transform: translateX(-40%); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--red); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
+.txn.credit-row { grid-template-columns: 36px 1fr auto auto; }
+.txn.credit-settled { opacity: 0.6; }
+.txn .credit-action { margin-inline-start: 4px; }
+
+/* Enclosed list card: one card with hairline row dividers (no per-row pills,
+   no inner scroll box). Rows use a roomy, clean anatomy — rounded-square soft
+   icon, name, sub, amount — modelled on the Shelfie Purchases card. Shared by
+   the Credit lists, Home's Today list, and History's per-day groups. Credit
+   adds an action pill and a "Show all" footer on top of this base. */
+.card-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2px 14px; margin: 12px 0; }
+.card-list .section-h { margin: 12px 2px 2px; }
+.card-list .txn-list { gap: 0; }
+.card-list .txn { background: transparent; border: none; border-radius: 0; border-bottom: 1px solid var(--border); padding: 14px 2px; min-height: 52px; gap: 12px; grid-template-columns: 40px 1fr auto 18px; }
+.card-list .txn.credit-row { grid-template-columns: 40px 1fr auto auto; }
+.card-list .txn:last-child { border-bottom: none; }
+.card-list .txn:hover { background: transparent; }
+.card-list .cat-dot { width: 40px; height: 40px; border-radius: 12px; font-size: 15px; }
+.card-list .top-line { font-size: 15px; }
+.card-list .bot-line { font-size: 12.5px; }
+.card-list .amount { font-size: 15.5px; }
+/* Compact, calm action pills that stay inset from the card edge (Credit). */
+.card-list .credit-action { min-height: 34px; padding: 7px 13px; font-size: 13px; font-weight: 600; border-radius: 10px; }
+/* "Show all (N)" / "Show less" footer row (Credit). */
+.credit-showall { display: block; width: 100%; text-align: center; padding: 13px 2px; background: none; border: none; border-top: 1px solid var(--border); color: var(--accent); font: inherit; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+.credit-showall:hover { color: var(--text); }
+
+/* ---- No-budget plan rows: spend tracked, faint empty track, grouped ---- */
+.plan-row .bar.bar-empty { background: repeating-linear-gradient(90deg, var(--surface-3), var(--surface-3) 6px, transparent 6px, transparent 11px); }
+.plan-subhdr { list-style: none; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 16px 0 2px; }
+
+/* ---- Pace line chart (Home) ---- */
+.pace-card .head { margin-bottom: 6px; }
+.pace-svg { width: 100%; height: auto; display: block; margin: 4px 0 2px; }
+.pace-svg .p-grid { stroke: var(--border); stroke-width: 1; }
+.pace-svg .p-ax { fill: var(--muted); font-size: 9px; }
+.pace-svg .p-today { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.55; }
+.pace-svg .p-ideal { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.pace-svg .p-area { fill: var(--accent); opacity: 0.12; }
+.pace-svg .p-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.pace-svg .p-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.pace-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 4px; }
+.pace-legend .pl { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); }
+.pace-legend .pl-sw { width: 16px; height: 3px; border-radius: 2px; flex: none; }
+.pace-legend .pl-sw.line { background: var(--accent); }
+.pace-legend .pl-sw.dash { background: linear-gradient(90deg, var(--muted) 0 5px, transparent 5px 9px); background-size: 9px 3px; }
+
+/* ---- Category donut (Plan): donut on top, legend full-width below so the
+   category names have room to show in full instead of truncating. ---- */
+.donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.donut { flex: none; }
+.donut .donut-c-amt { fill: var(--text); font-size: 15px; font-weight: 800; text-anchor: middle; }
+.donut .donut-c-sub { fill: var(--muted); font-size: 9px; text-anchor: middle; }
+.donut-legend { width: 100%; }
+.donut-legend .dl-row { display: flex; align-items: center; gap: 10px; padding: 8px 2px; font-size: 13.5px; border-top: 1px solid var(--border); }
+.donut-legend .dl-row:first-child { border-top: none; }
+.donut-legend .dl-row .sw { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+.donut-legend .dl-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.donut-legend .dl-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.donut-legend .dl-pct { color: var(--muted); font-size: 12px; width: 42px; text-align: end; }
+
+/* ---- Category transactions sheet (tap a category on Plan) ---- */
+.sheet-title .cat-dot { width: 26px; height: 26px; border-radius: 8px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; vertical-align: -7px; margin-inline-end: 4px; }
+.ct-meta { font-size: 12.5px; color: var(--muted); margin: 0 2px 12px; }
+.ct-stat { display: flex; gap: 10px; margin: 0 0 12px; }
+.ct-box { flex: 1; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.ct-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.ct-val { font-size: 17px; font-weight: 800; margin-top: 2px; }
+.ct-val.muted { color: var(--muted); font-weight: 700; }
+.ct-txhdr { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 6px 2px 2px; }
+.ct-list { list-style: none; margin: 0; padding: 0; }
+.ct-row { display: flex; align-items: center; gap: 12px; padding: 13px 2px; border-bottom: 1px solid var(--border); cursor: pointer; }
+.ct-row:last-child { border-bottom: none; }
+.ct-row:hover { background: var(--surface-2); }
+.ct-main { flex: 1; min-width: 0; }
+.ct-tt { font-size: 14.5px; font-weight: 600; }
+.ct-ts { font-size: 12px; color: var(--muted); }
+.ct-amt { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 15px; }
+.ct-amt.refund { color: var(--green); }
+.ct-pill { font-size: 10.5px; font-weight: 600; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 2px 7px; margin-inline-start: 6px; white-space: nowrap; }
+
+/* ============ TOAST ============ */
+#toast-root { position: fixed; left: 0; right: 0; bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 200; pointer-events: none; }
+.toast { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; box-shadow: var(--shadow-2); pointer-events: auto; max-width: var(--container); margin-inline: auto; }
+.toast.success { border-left: 4px solid var(--green); }
+.toast.error { border-left: 4px solid var(--red); }
+.toast-action { background: none; border: none; color: var(--accent); font: inherit; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* ============ SETTINGS / SUMMARY ============ */
+.settings-section { margin-bottom: 20px; }
+.settings-section h3 { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+.settings-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px; font-size: 14px; gap: 12px; }
+.settings-row .value { color: var(--muted); font-size: 13px; }
+.settings-row button { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; color: var(--text); font-size: 12px; }
+.seg { display: flex; gap: 4px; background: var(--surface-3); padding: 3px; border-radius: 10px; }
+.seg button { padding: 6px 12px; border: none; background: transparent; color: var(--muted); border-radius: 8px; font-size: 12px; font-weight: 600; }
+.seg button.active { background: var(--surface); color: var(--text); }
+.category-row { display: grid; grid-template-columns: 28px 1fr auto auto; gap: 10px; align-items: center; padding: 10px 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px; font-size: 14px; }
+.category-row .grab { color: var(--muted); }
+.category-row .right { color: var(--muted); font-size: 12px; }
+.category-row .del-cat { background: none; border: none; color: var(--muted); font-size: 16px; padding: 4px 8px; }
+.category-row .del-cat:hover { color: var(--red); }
+
+.summary-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin: 12px 0; }
+.summary-card .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; gap: 8px; }
+.summary-card .label { font-size: 12px; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+.summary-card .big { font-size: 28px; font-weight: 700; }
+.summary-card .stat-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; gap: 8px; }
+.summary-card .stat-row:last-child { border-bottom: none; }
+.summary-card .stat-row .lbl { color: var(--muted); }
+.cat-bar-row { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: center; padding: 6px 0; font-size: 13px; }
+.cat-bar-row .bar { height: 6px; background: var(--surface-3); border-radius: 4px; overflow: hidden; }
+.cat-bar-row .bar > div { height: 100%; }
+
+/* ============ RTL OVERRIDES ============ */
+html[dir="rtl"] .txn .chev { transform: scaleX(-1); }
+html[dir="rtl"] .hero-amount .currency { margin-inline-end: 0; margin-inline-start: 4px; }
+html[dir="rtl"] body { font-family: -apple-system, BlinkMacSystemFont, "SF Arabic", "Segoe UI", "Noto Naskh Arabic", "Tahoma", sans-serif; }
+
+/* ============ BANNER ============ */
+.banner { background: rgba(245,166,35,0.18); border: 1px solid var(--amber); color: var(--text); padding: 10px 14px; border-radius: 10px; margin: 8px 0; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.banner button { background: var(--amber); color: #000; border: none; border-radius: 6px; padding: 6px 10px; font-weight: 700; font-size: 12px; }
+
+/* ============ LANDING PAGE ============ */
+.landing { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: calc(32px + env(safe-area-inset-top)) 22px 32px; }
+.landing-inner { width: 100%; max-width: 400px; text-align: start; }
+.landing-mark { margin-bottom: 22px; }
+.landing-mark svg { display: block; }
+.landing-h1 { font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 12px; }
+.landing-sub { font-size: 15px; line-height: 1.55; color: var(--muted); margin: 0 0 24px; }
+.landing-bullets { list-style: none; padding: 0; margin: 0 0 28px; display: flex; flex-direction: column; gap: 16px; }
+.landing-bullets li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: var(--text); }
+.landing-bullets .emoji { font-size: 22px; line-height: 1; margin-top: 2px; }
+.landing-bullets b { color: var(--text); }
+.landing-cta { width: 100%; padding: 16px; font-size: 16px; font-weight: 700; border-radius: 12px; margin-bottom: 14px; }
+.landing-foot { text-align: center; font-size: 12px; color: var(--muted); margin: 0; }
+
+/* ============ DESKTOP PHONE FRAME ============ */
+@media (min-width: 900px) {
+  body {
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(90,177,154,0.06), transparent 60%),
+      linear-gradient(180deg, #14171c 0%, #0a0c10 100%);
+    min-height: 100vh;
+    padding: 32px 16px;
   }
-  :root[data-theme="dark"]{
-    --bg:#1a1d23; --surface:#262b33; --surface-2:#323843; --surface-3:#3c4250; --text:#f1f3f7;
-    --muted:#a3acbb; --border:#3f4654; --accent:#5ab19a; --scrim:rgba(0,0,0,0.55);
+  html[data-theme="light"] body {
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(59,130,246,0.06), transparent 60%),
+      linear-gradient(180deg, #d6dae3 0%, #b9bfcc 100%);
   }
-  *{box-sizing:border-box;}
-  body{margin:0;background:var(--bg);color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;}
-  .toggle{position:fixed;top:12px;right:12px;z-index:99;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);}
-  .wrap{max-width:900px;margin:0 auto;padding:16px 14px 48px;}
-  .h1{font-size:22px;font-weight:800;margin:6px 4px 2px;}
-  .sub{font-size:13px;color:var(--muted);margin:0 4px 20px;line-height:1.5;}
-  .grid{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start;}
-  .col{width:380px;max-width:100%;}
-  .cap{font-weight:700;font-size:13px;margin:0 2px 8px;}
-  .cap .tag{font-weight:600;font-size:11px;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);padding:2px 8px;border-radius:999px;margin-inline-start:6px;}
-  .phone{background:var(--bg);border:1px solid var(--border);border-radius:22px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.12);}
-  .note{font-size:12px;color:var(--muted);margin:8px 4px 0;line-height:1.5;}
+  #app {
+    max-width: 440px;
+    height: calc(100vh - 64px);
+    background: var(--bg);
+    border: 10px solid #0a0c0f;
+    border-radius: 42px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+    margin: 0 auto;
+    box-shadow:
+      0 30px 80px rgba(0,0,0,0.5),
+      0 0 0 1px rgba(255,255,255,0.04) inset;
+  }
+  html[data-theme="light"] #app { border-color: #1a1d23; }
+  /* Fake notch */
+  #app::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%; transform: translateX(-50%);
+    width: 110px; height: 22px;
+    background: #0a0c0f;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+    z-index: 60;
+  }
+  html[data-theme="light"] #app::before { background: #1a1d23; }
+  #app .app-header { padding-top: 34px; }
+  #app .landing { padding-top: 52px; }
+  /* Re-anchor pinned UI to the phone frame */
+  #app .tabbar { position: absolute; left: 0; right: 0; bottom: 0; max-width: none; margin-inline: 0; }
+  #app .fab { position: absolute; right: 16px; bottom: 84px; left: auto; }
+  /* Sheets/toasts/dialogs: constrain to phone column */
+  .sheet-wrap, .dialog-wrap { max-width: 440px; margin-inline: auto; left: 50%; transform: translateX(-50%); right: auto; width: 100%; }
+  #toast-root { left: 50%; transform: translateX(-50%); right: auto; width: 440px; }
+}
 
-  .dot{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none;}
-  .dot i{width:8px;height:8px;border-radius:50%;}
-  .amt{font-weight:700;font-variant-numeric:tabular-nums;}
-  .muted{color:var(--muted);}
+/* ===== Plan page ===== */
+.plan-list { list-style: none; margin: 0; padding: 0; }
+.plan-row { padding: 12px 0; border-bottom: 1px solid rgba(128,128,128,.15); }
+.plan-row:last-child { border-bottom: none; }
+.plan-row-head { display: flex; align-items: center; gap: 10px; }
+.plan-name { flex: 1; font-weight: 600; font-size: 14px; }
+.plan-amounts { font-size: 13px; white-space: nowrap; }
+.plan-amounts .muted { color: var(--muted); font-weight: 400; }
+.plan-row .bar { margin-top: 8px; height: 6px; background: var(--surface-3); border-radius: 4px; overflow: hidden; }
+.plan-row .bar > div { height: 100%; }
+.plan-row-head .cat-dot { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex: 0 0 auto; }
+.plan-over { color: #e74c3c; font-size: 12px; margin-top: 4px; }
+.plan-unalloc { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.plan-row-fixed { background: rgba(128,128,128,.05); border-radius: 8px; padding-inline: 10px; }
+.plan-unit-seg { transform: scale(.9); transform-origin: center; }
+.plan-row .del-cat { background: none; border: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
 
-  .sheet-stage{position:relative;height:560px;background:var(--bg);}
-  .sheet-top{padding:16px 16px 8px;}
-  .app-title{font-size:22px;font-weight:800;}
-  .scrim{position:absolute;inset:0;background:var(--scrim);}
-  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-top-left-radius:22px;border-top-right-radius:22px;padding:0 16px 20px;box-shadow:0 -8px 30px rgba(0,0,0,.3);max-height:86%;overflow:auto;}
-  .handle{width:36px;height:4px;background:var(--surface-3);border-radius:2px;margin:8px auto 12px;}
-  .sheet-head{display:flex;align-items:center;gap:12px;margin-bottom:4px;}
-  .sheet-head .nm{font-size:17px;font-weight:700;flex:1;min-width:0;}
-  .sheet-head .close{width:30px;height:30px;border-radius:50%;background:var(--surface-3);border:none;color:var(--text);font-size:16px;flex:none;}
-  .sheet-meta{font-size:12.5px;color:var(--muted);margin:0 2px 12px;}
-  .stat{display:flex;gap:10px;margin:0 2px 12px;}
-  .stat .box{flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;}
-  .stat .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);}
-  .stat .val{font-size:17px;font-weight:800;margin-top:2px;}
-  .editbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px solid var(--border);background:transparent;color:var(--text);border-radius:12px;padding:12px;font-size:14px;font-weight:600;margin-bottom:6px;}
-  .txhdr{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:14px 2px 2px;}
-  .txrow{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--border);}
-  .txrow:last-child{border-bottom:none;}
-  .txrow .tmain{flex:1;min-width:0;}
-  .txrow .tt{font-size:14.5px;font-weight:600;}
-  .txrow .ts{font-size:12px;color:var(--muted);}
-  .pill{font-size:10.5px;font-weight:600;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:2px 7px;margin-inline-start:6px;vertical-align:1px;}
+/* ===== SMS import preview ===== */
+.sms-row { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); padding: 8px 10px; margin-bottom: 8px; }
+.sms-row.included { border-color: var(--accent); background: var(--accent-soft); }
+/* stacked card (iOS-safe: native controls fill their cell, can't overlap):
+   line 1 = include + category · line 2 = amount + date · line 3 = note · line 4 = wife */
+.sms-r1 { display: flex; align-items: center; gap: 8px; }
+.sms-r1 .sms-cat { flex: 1; min-width: 0; font-weight: 600; }
+.sms-r2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.sms-r3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; min-height: 44px; }
+.sms-note { display: block; margin-top: 8px; }
+.sms-amt { text-align: end; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sms-date { color: var(--muted); }
+/* every native control fills its cell — box-sizing + width:100% stops iOS intrinsic-size overflow */
+.sms-row .input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 10px; font-size: 14px; border-radius: var(--radius-sm); }
 
-  .planrow{display:flex;align-items:center;gap:12px;padding:14px 12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:8px;}
-  .planrow .pn{flex:1;font-weight:600;font-size:15px;}
-  .planrow .pa{font-size:13px;}
-  .planrow .kebab{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);border:1px solid var(--border);font-size:18px;flex:none;}
-  .planrow .x{color:var(--muted);font-size:18px;flex:none;}
+/* include check — 44px hit area, themed box */
+.sms-inc-wrap { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sms-inc { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; }
+.sms-inc-box { width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--border); background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; line-height: 1; color: transparent; transition: background .12s, border-color .12s; }
+.sms-inc:checked + .sms-inc-box { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.sms-inc:focus-visible + .sms-inc-box { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* wife toggle — compact labeled switch (≥44px hit area via the label) */
+.sms-wife { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 12px; color: var(--muted); cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.sms-wife-lbl { font-weight: 500; }
+.sms-wife-cb { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; }
+.sms-switch { display: inline-block; width: 40px; height: 24px; border-radius: var(--radius-pill); background: var(--surface-3); position: relative; flex: 0 0 auto; transition: background .15s; }
+.sms-switch::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: inset-inline-start .15s; }
+.sms-wife-cb:checked + .sms-switch { background: var(--accent); }
+.sms-wife-cb:checked + .sms-switch::after { inset-inline-start: 19px; }
+.sms-wife-cb:checked ~ .sms-wife-lbl { color: var(--text); }
+.sms-wife-cb:focus-visible + .sms-switch { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.sms-row:not(.blocked) .sms-cat[data-empty] { border-color: var(--amber); }
+.sms-row.ok { border-inline-start: 3px solid var(--green); padding-inline-start: 7px; background: var(--green-soft); }
+.sms-row.blocked { border-inline-start: 3px solid var(--red); padding-inline-start: 7px; background: var(--red-soft); outline: none; }
+.sms-row.blocked .sms-cat, .sms-row.blocked .sms-amt { border-color: var(--red); }
+
+.sms-repeat { min-height: 44px; cursor: pointer; flex: 0 0 auto; background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+
+.sms-ro-block { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 12px; }
+.sms-row.ro { display: block; border: none; padding: 5px 0; font-size: 12px; color: var(--muted); word-break: break-word; }
+
+body{margin:0;background:var(--bg);}.pv{max-width:900px;margin:0 auto;padding:16px 14px 48px;}.pv-title{font-family:-apple-system,sans-serif;font-weight:800;font-size:22px;margin:6px 4px 2px;color:var(--text);}.pv-sub{font-family:-apple-system,sans-serif;font-size:13px;color:var(--muted);margin:0 4px 20px;line-height:1.5;}.pv-cap{font-family:-apple-system,sans-serif;font-weight:700;font-size:13px;margin:0 2px 8px;color:var(--text);}.pv-phone{position:relative;width:390px;max-width:100%;height:770px;overflow:hidden;border:1px solid var(--border);border-radius:22px;background:var(--bg);box-shadow:0 8px 30px rgba(0,0,0,.12);}.pv-scrim{position:absolute;inset:0;background:var(--scrim);z-index:5;}.pv-phone .sheet{z-index:6;}.pv-note{font-family:-apple-system,sans-serif;font-size:12px;color:var(--muted);margin:8px 4px 0;line-height:1.5;}.toggle{position:fixed;top:12px;right:12px;z-index:99;font:600 13px -apple-system;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);}
 </style>
 </head>
 <body>
 <button class="toggle" onclick="var h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark';this.textContent=h.dataset.theme==='dark'?'Light mode':'Dark mode';">Dark mode</button>
-<div class="wrap">
-  <div class="h1">Category → transactions</div>
-  <div class="sub">Tap a category to see its spends for this cycle. Left = the new transactions view. Right = the two ways to open it — pick one.</div>
-
-  <div class="grid">
-
-    <div class="col">
-      <div class="cap">The transactions view <span class="tag">this cycle</span></div>
-      <div class="phone">
-        <div class="sheet-stage">
-          <div class="sheet-top"><span class="app-title">Plan</span></div>
-          <div class="scrim"></div>
-          <div class="sheet">
-            <div class="handle"></div>
-            <div class="sheet-head">
-              <span class="dot" style="background:#e67e221f"><i style="background:#e67e22"></i></span>
-              <span class="nm">Home Groceries</span>
-              <button class="close">&times;</button>
-            </div>
-            <div class="sheet-meta">This cycle · 25 Jun &rarr; 24 Jul</div>
-            <div class="stat">
-              <div class="box"><div class="lbl">Spent</div><div class="val">405.00</div></div>
-              <div class="box"><div class="lbl">Budget</div><div class="val muted">Not set</div></div>
-            </div>
-            <button class="editbtn">&#9998; Edit budget &amp; category</button>
-            <div class="txhdr">4 transactions</div>
-            <div class="txrow"><div class="tmain"><div class="tt">Carrefour</div><div class="ts">11 Jul</div></div><div class="amt">180.00</div></div>
-            <div class="txrow"><div class="tmain"><div class="tt">Lulu Hypermarket</div><div class="ts">6 Jul</div></div><div class="amt">225.00</div></div>
-            <div class="txrow"><div class="tmain"><div class="tt">Union Coop <span class="pill">Credit</span></div><div class="ts">2 Jul</div></div><div class="amt">64.50</div></div>
-            <div class="txrow"><div class="tmain"><div class="tt">Spinneys &mdash; refund</div><div class="ts">28 Jun</div></div><div class="amt" style="color:var(--green)">&minus;12.00</div></div>
-          </div>
-        </div>
-      </div>
-      <div class="note">Each spend taps through to the normal edit sheet. Header shows the category + this-cycle total; "Edit budget" lives here (needed for Option A).</div>
-    </div>
-
-    <div class="col">
-      <div class="cap">Option A — tap the whole row</div>
-      <div class="phone" style="padding:14px;">
-        <div class="planrow" style="outline:2px solid var(--accent);outline-offset:2px;">
-          <span class="dot" style="background:#4a90e21f"><i style="background:#4a90e2"></i></span>
-          <span class="pn">MyBudget</span>
-          <span class="pa">1,170.00 <span class="muted">/ 2,000.00</span></span>
-          <span class="x">&times;</span>
-        </div>
-        <div class="note" style="margin:2px 4px 0;">Tap anywhere on the row &rarr; opens its transactions. Editing the budget moves inside that view. One tap, nothing extra on the row. <b>(Recommended.)</b></div>
-      </div>
-
-      <div class="cap" style="margin-top:22px;">Option B — tap the &#8943; icon</div>
-      <div class="phone" style="padding:14px;">
-        <div class="planrow">
-          <span class="dot" style="background:#4a90e21f"><i style="background:#4a90e2"></i></span>
-          <span class="pn">MyBudget</span>
-          <span class="pa">1,170.00 <span class="muted">/ 2,000.00</span></span>
-          <span class="kebab" style="outline:2px solid var(--accent);outline-offset:2px;">&#8943;</span>
-          <span class="x">&times;</span>
-        </div>
-        <div class="note" style="margin:2px 4px 0;">Row tap still opens Edit (unchanged). A new &#8943; button opens the transactions. Keeps current behaviour but adds a second control per row.</div>
-      </div>
-    </div>
-
-  </div>
-
-  <div class="note" style="margin-top:26px;text-align:center;">Pick A or B (and say if the transactions view itself looks right) &mdash; then I'll build it. Nothing ships to the app until you approve.</div>
-</div>
+<div class="pv"><div class="pv-title">Category &rarr; transactions (real render)</div><div class="pv-sub">Actual app output. Tapping &ldquo;Home Groceries&rdquo; on the Plan page opens its spends for this cycle. Try the Dark mode toggle.</div><div class="pv-cap">Plan &mdash; tap a category to open its transactions (Option A)</div><div class="pv-phone"><header class="app-header"><div class="app-title">Plan</div><button class="icon-btn" data-action="open-settings" aria-label="Settings">⚙</button></header><div class="app-body"><div class="summary-card"><div class="head"><span class="label">Total planned</span><div class="seg plan-unit-seg"><button class="active" data-action="plan-unit" data-unit="monthly">Monthly</button><button class="" data-action="plan-unit" data-unit="yearly">Annual</button></div></div><div class="big">4,000.00 AED <small style="font-size:14px;color:var(--muted)">/mo</small></div><div class="plan-unalloc">Unallocated: 1,000.00 AED</div></div><div class="summary-card"><div class="head"><span class="label">Where it went</span></div><div class="donut-wrap"><svg viewBox="0 0 160 160" width="132" height="132" class="donut" role="img" aria-label="Spend by category"><g transform="rotate(-90 80 80)"><circle cx="80" cy="80" r="54" fill="none" stroke="#4a90e2" stroke-width="22" stroke-dasharray="142.31 196.98" stroke-dashoffset="0"></circle><circle cx="80" cy="80" r="54" fill="none" stroke="#2ecc71" stroke-width="22" stroke-dasharray="141.34 197.96" stroke-dashoffset="-142.31"></circle><circle cx="80" cy="80" r="54" fill="none" stroke="#e67e22" stroke-width="22" stroke-dasharray="55.65 283.65" stroke-dashoffset="-283.65"></circle></g><text x="80" y="77" class="donut-c-amt">2,790</text><text x="80" y="93" class="donut-c-sub">spent</text></svg><div class="donut-legend"><div class="dl-row"><span class="sw" style="background:#4a90e2"></span><span class="dl-name">MyBudget</span><span class="dl-amt">1,170.00 AED</span><span class="dl-pct">42%</span></div><div class="dl-row"><span class="sw" style="background:#2ecc71"></span><span class="dl-name">Entertainment</span><span class="dl-amt">1,162.00 AED</span><span class="dl-pct">42%</span></div><div class="dl-row"><span class="sw" style="background:#e67e22"></span><span class="dl-name">Home Groceries</span><span class="dl-amt">457.50 AED</span><span class="dl-pct">16%</span></div></div></div></div><ul class="plan-list"><li class="plan-row plan-row-fixed"><div class="plan-row-head"><span class="cat-dot" style="background:#7f8c8d33;color:#7f8c8d">💰</span><span class="plan-name">Unallocated</span><span class="plan-amounts">1,000.00 AED <span class="muted">left to budget</span></span></div><div class="bar"><div style="width:80%;background:#5ab19a"></div></div></li><li class="plan-row" data-edit-cat-id="budget"><div class="plan-row-head"><span class="cat-dot" style="background:#4a90e233;color:#4a90e2">•</span><span class="plan-name">MyBudget</span><span class="plan-amounts">1,170.00 AED <span class="muted">/ 2,000.00 AED</span></span><button class="del-cat" data-del-cat-id="budget" aria-label="Delete">×</button></div><div class="bar"><div style="width:59%;background:#4a90e2"></div></div></li><li class="plan-row" data-edit-cat-id="ent"><div class="plan-row-head"><span class="cat-dot" style="background:#2ecc7133;color:#2ecc71">•</span><span class="plan-name">Entertainment</span><span class="plan-amounts">1,162.00 AED <span class="muted">/ 2,000.00 AED</span></span><button class="del-cat" data-del-cat-id="ent" aria-label="Delete">×</button></div><div class="bar"><div style="width:58%;background:#2ecc71"></div></div></li><li class="plan-subhdr">Not budgeted · spend still tracked</li><li class="plan-row" data-edit-cat-id="groc"><div class="plan-row-head"><span class="cat-dot" style="background:#e67e2233;color:#e67e22">•</span><span class="plan-name">Home Groceries</span><span class="plan-amounts">457.50 AED <span class="muted">/ Not set</span></span><button class="del-cat" data-del-cat-id="groc" aria-label="Delete">×</button></div><div class="bar bar-empty"></div></li></ul><button class="btn btn-ghost btn-block" data-action="plan-add-cat" style="margin-top:6px">+ Add category</button></div><div class="pv-scrim"></div><div class="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="sheet-chrome"><div class="sheet-handle"></div><div class="sheet-header"><h2 class="sheet-title"><span class="cat-dot" style="background:#e67e2233;color:#e67e22">•</span> Home Groceries</h2><button class="sheet-close" data-close aria-label="Close"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5 L15 15 M15 5 L5 15" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"/></svg></button></div></div><div class="sheet-body"><div class="ct-meta">This cycle · 25 Jun → 24 Jul</div><div class="ct-stat"><div class="ct-box"><div class="ct-lbl">Spent</div><div class="ct-val">457.50 AED</div></div><div class="ct-box"><div class="ct-lbl">Budget</div><div class="ct-val muted">Not set</div></div></div><button class="btn btn-ghost btn-block" id="ct-edit" style="margin-bottom:6px">Edit budget & category</button><div class="ct-txhdr">4 transactions</div><ul class="ct-list"><li class="ct-row" data-txn-id="g1" tabindex="0" role="button"><div class="ct-main"><div class="ct-tt">Carrefour</div><div class="ct-ts">11 Jul</div></div><div class="ct-amt ">180.00</div></li><li class="ct-row" data-txn-id="g2" tabindex="0" role="button"><div class="ct-main"><div class="ct-tt">Lulu Hypermarket</div><div class="ct-ts">6 Jul</div></div><div class="ct-amt ">225.00</div></li><li class="ct-row" data-txn-id="g3" tabindex="0" role="button"><div class="ct-main"><div class="ct-tt">Union Coop <span class="ct-pill">Credit</span></div><div class="ct-ts">2 Jul</div></div><div class="ct-amt ">64.50</div></li><li class="ct-row" data-txn-id="g4" tabindex="0" role="button"><div class="ct-main"><div class="ct-tt">Spinneys refund</div><div class="ct-ts">28 Jun</div></div><div class="ct-amt refund">−12.00</div></li></ul></div></div></div><div class="pv-note">Header = category + this-cycle range; Spent/Budget boxes; &ldquo;Edit budget &amp; category&rdquo;; then the spends (newest first, refund green, Credit tag). Each spend taps into the normal edit sheet.</div></div>
 </body>
 </html>
